@@ -28,7 +28,7 @@
     <a href="#how-we-made-it-and-what-we-used">How we made it</a> ·
     <a href="#problems-we-faced-and-how-we-solved-them">Problems and fixes</a> ·
     <a href="#security-encryption-and-https">Security</a> ·
-    <a href="#how-to-frame-it-on-github--your-resume">Resume framing</a>
+    <a href="#How is it a Data Engineering Project">Resume framing</a>
   </p>
 
 </div>
@@ -304,10 +304,9 @@ LedgerFlow pairs with Power BI Desktop by exporting a formula-safe `cleaned_ledg
 
 ---
 
-## How to Frame It on GitHub & Your Resume
+## This is Data Engineering Project:
 
 LedgerFlow is built around real-world financial data workflows: taking messy raw spreadsheets, enforcing schema and type rules, keeping exact numbers, and turning clean tables into dashboards.
 
-- **For Data Engineering roles:** Emphasize the ingestion pipeline, FastAPI + Pydantic validation, multi-format CSV/XLSX/JSON parsing, exact `Decimal` and `BigInt` math, and the quarantine log that handles dirty real-world spreadsheets without crashing the batch.
-- **For Data Analytics roles:** Emphasize the clean relational schema, multi-currency unification (defaulting to INR revenue and expense trends), category and channel share breakdowns, anomaly flags, and the Power BI / DAX dashboarding layer.
-- **For a short GitHub bio / About description:** `Sales and expense ledger with FastAPI + Pydantic validation, row-level quarantine logging, 153-currency conversion, zero-CDN 3D SVG charts, and Power BI / DAX exports.`
+- **Data Engineering :** Emphasize the ingestion pipeline, FastAPI + Pydantic validation, multi-format CSV/XLSX/JSON parsing, exact `Decimal` and `BigInt` math, and the quarantine log that handles dirty real-world spreadsheets without crashing the batch.
+- **Data Analytics:** Emphasize the clean relational schema, multi-currency unification (defaulting to INR revenue and expense trends), category and channel share breakdowns, anomaly flags, and the Power BI / DAX dashboarding layer.
