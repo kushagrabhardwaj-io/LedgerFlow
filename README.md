@@ -28,7 +28,7 @@
     <a href="#how-we-made-it-and-what-we-used">How we made it</a> ·
     <a href="#problems-we-faced-and-how-we-solved-them">Problems and fixes</a> ·
     <a href="#security-encryption-and-https">Security</a> ·
-    <a href="#How is it a Data Engineering Project">Resume framing</a>
+    <a href="#How is it a Data Engineering Project">Data Engineering</a>
   </p>
 
 </div>
