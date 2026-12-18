@@ -1,4 +1,35 @@
-# Local environment variables and secrets
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temporary uploads, local databases, and runtime artifacts
+uploads/
+tmp/
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.tmp
+*.bak
+cleaned_ledger.csv
+
+# Environment variables, API keys, certificates & local secrets
 .env
 .env.*
 !.env.example
@@ -7,6 +38,16 @@
 *.p12
 *.pfx
 *.secret
+*api_key*
+*apikey*
 *credentials*
 *client_secret*
 secrets/
+.vscode/
+.idea/
+
+# OS junk files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
