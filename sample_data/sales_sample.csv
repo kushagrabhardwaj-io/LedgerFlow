@@ -1,0 +1,21 @@
+date,description,category,channel,type,amount
+2026-01-05,Starter Plan Subscriptions,SaaS Revenue,Online,sale,1240.00
+2026-01-14,Q1 Onboarding Retainer - Acme Corp,Consulting,Direct,sale,2850.00
+2026-01-22,AWS Production Cluster,Cloud Infrastructure,Corporate Card,expense,640.50
+2026-02-03,Growth Tier Renewals,SaaS Revenue,Online,sale,1680.00
+2026-02-11,Search & Social Ad Spend,Marketing,Corporate Card,expense,490.00
+,Missing Date Adjustment,SaaS Revenue,Direct,sale,1250.00
+2026-02-19,Partner Referral Commission Deal,SaaS Revenue,Partner,sale,2150.00
+2026-03-04,Data Warehouse Architecture Audit,Consulting,Direct,sale,3100.00
+2026-03-12,Managed Postgres & Redis Hosting,Cloud Infrastructure,Wire Transfer,expense,720.00
+2026-03-18,Negative Amount Chargeback Row,Consulting,Partner,sale,-450.00
+2026-04-02,Multi-Seat Enterprise License,SaaS Revenue,Direct,sale,8950.00
+2026-04-15,Annual BI Connector Subscriptions,SaaS Revenue,Online,sale,1920.00
+2026-04-24,Spring Developer Conference Booth,Marketing,Wire Transfer,expense,1450.00
+2026-05-06,Corrupted Text Amount Entry,Cloud Infrastructure,Online,expense,not_a_number
+2026-05-14,Custom ETL Pipeline Implementation,Consulting,Partner,sale,4200.00
+2026-05-27,Workstation & Monitor Refresh,Operations,Corporate Card,expense,1180.00
+2026-06-03,Global FinTech Annual Contract,SaaS Revenue,Direct,sale,11200.00
+2026-06-11,Invalid Type Transfer Entry,Marketing,Online,barter_trade,780.00
+2026-06-15,Mid-Market Expansion Seats,SaaS Revenue,Online,sale,2640.00
+2026-02-30,Impossible Calendar Date Entry,Operations,Direct,expense,310.00

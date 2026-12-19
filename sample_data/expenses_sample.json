@@ -1,0 +1,82 @@
+[
+  {
+    "date": "2026-01-10",
+    "description": "Cloud Object Storage & Backups",
+    "category": "Cloud Infrastructure",
+    "channel": "Corporate Card",
+    "type": "expense",
+    "amount": 385.40
+  },
+  {
+    "date": "2026-01-25",
+    "description": "Contract BI Analyst Hours",
+    "category": "Payroll & Contractors",
+    "channel": "Wire Transfer",
+    "type": "expense",
+    "amount": 1850.00
+  },
+  {
+    "date": "2026-02-08",
+    "description": "Product Analytics SaaS Seat Bundle",
+    "category": "Operations",
+    "channel": "Corporate Card",
+    "type": "expense",
+    "amount": 420.00
+  },
+  {
+    "date": "2026-02-22",
+    "description": "Demand Gen LinkedIn Campaign",
+    "category": "Marketing",
+    "channel": "Corporate Card",
+    "type": "expense",
+    "amount": 960.00
+  },
+  {
+    "date": "2026-03-09",
+    "description": "GPU Inference Cluster Burst",
+    "category": "Cloud Infrastructure",
+    "channel": "Wire Transfer",
+    "type": "expense",
+    "amount": 5400.00
+  },
+  {
+    "date": "2026-03-27",
+    "description": "Negative Expense Quarantine Test",
+    "category": "Operations",
+    "channel": "Corporate Card",
+    "type": "expense",
+    "amount": -125.00
+  },
+  {
+    "date": "2026-04-12",
+    "description": "Security SOC2 Penetration Test",
+    "category": "Compliance & Legal",
+    "channel": "Wire Transfer",
+    "type": "expense",
+    "amount": 3200.00
+  },
+  {
+    "date": "2026-05-05",
+    "description": "Design System & Brand Retainer",
+    "category": "Marketing",
+    "channel": "Direct",
+    "type": "expense",
+    "amount": 1400.00
+  },
+  {
+    "date": "",
+    "description": "Missing Date Quarantine Test",
+    "category": "Operations",
+    "channel": "Online",
+    "type": "expense",
+    "amount": 275.00
+  },
+  {
+    "date": "2026-06-02",
+    "description": "Annual Productivity Suite Renewal",
+    "category": "Operations",
+    "channel": "Corporate Card",
+    "type": "expense",
+    "amount": 890.00
+  }
+]
