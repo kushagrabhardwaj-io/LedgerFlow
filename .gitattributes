@@ -1,6 +1,7 @@
-**/*.js linguist-vendored
-**/*.mjs linguist-vendored
-**/*.ts linguist-vendored
-*.js linguist-vendored
-*.mjs linguist-vendored
-*.ts linguist-vendored
+*.js linguist-vendored=true
+*.mjs linguist-vendored=true
+*.ts linguist-vendored=true
+ledgerflow-git/worker/** linguist-vendored=true
+worker/** linguist-vendored=true
+ledgerflow-git/frontend/** linguist-vendored=true
+frontend/** linguist-vendored=true
