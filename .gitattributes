@@ -1,7 +1,4 @@
-*.js linguist-vendored=true
-*.mjs linguist-vendored=true
-*.ts linguist-vendored=true
-ledgerflow-git/worker/** linguist-vendored=true
-worker/** linguist-vendored=true
-ledgerflow-git/frontend/** linguist-vendored=true
-frontend/** linguist-vendored=true
+# Generated / ported Cloudflare edge runtime mirrors of backend/*.py.
+# Exclude from GitHub Linguist stats so the language bar reflects the core Python app and UI.
+worker/currencies.mjs linguist-generated=true
+worker/ledgerflow-worker.mjs linguist-generated=true
