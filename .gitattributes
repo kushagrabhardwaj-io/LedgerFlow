@@ -1,3 +1,6 @@
+**/*.js linguist-vendored
+**/*.mjs linguist-vendored
+**/*.ts linguist-vendored
 *.js linguist-vendored
 *.mjs linguist-vendored
 *.ts linguist-vendored
