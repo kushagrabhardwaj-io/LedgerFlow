@@ -513,6 +513,431 @@ function normalizeUploadedRow(rawRow, sourceName) {
   return out;
 }
 
+const MAX_XLSX_ENTRIES = 128;
+const MAX_XLSX_UNCOMPRESSED = 25 * 1024 * 1024;
+const XLSX_BUILTIN_DATE_FMTS = new Set([
+  14, 15, 16, 17, 18, 19, 20, 21, 22,
+  27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
+  45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58,
+]);
+
+function readU16LE(bytes, off) {
+  return bytes[off] | (bytes[off + 1] << 8);
+}
+
+function readU32LE(bytes, off) {
+  return (bytes[off] | (bytes[off + 1] << 8) | (bytes[off + 2] << 16) | (bytes[off + 3] << 24)) >>> 0;
+}
+
+function decodeXmlEntities(str) {
+  return String(str || "")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => {
+      const cp = parseInt(h, 16);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&#([0-9]+);/g, (_, d) => {
+      const cp = parseInt(d, 10);
+      return Number.isFinite(cp) && cp > 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+    })
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
+}
+
+function getXmlAttr(attrs, name) {
+  const re = new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`);
+  const m = attrs.match(re);
+  if (!m) return null;
+  return decodeXmlEntities(m[1] !== undefined ? m[1] : m[2]);
+}
+
+async function inflateRawWithLimit(compBytes, maxBytes) {
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(compBytes).then(() => writer.close()).catch(() => {});
+  const reader = ds.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new Error("Excel (.xlsx) file expands beyond the safe 25 MB limit");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const ch of chunks) {
+    out.set(ch, pos);
+    pos += ch.byteLength;
+  }
+  return out;
+}
+
+function openXlsxZip(bytes) {
+  // Reject OLE2 encrypted workbooks (D0 CF 11 E0 A1 B1 1A E1)
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0 &&
+    bytes[4] === 0xa1 && bytes[5] === 0xb1 && bytes[6] === 0x1a && bytes[7] === 0xe1
+  ) {
+    throw new Error("Password-protected or encrypted Excel files are not supported");
+  }
+  // Locate End of Central Directory (PK\x05\x06)
+  const minPos = Math.max(0, bytes.length - 65557);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= minPos; i -= 1) {
+    if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd === -1) throw new Error("Invalid Excel (.xlsx) file (missing zip directory)");
+
+  const totalEntries = readU16LE(bytes, eocd + 10);
+  const cdOffset = readU32LE(bytes, eocd + 16);
+  if (totalEntries > MAX_XLSX_ENTRIES) {
+    throw new Error("Excel (.xlsx) archive contains too many entries");
+  }
+  if (cdOffset >= bytes.length) throw new Error("Invalid Excel (.xlsx) archive offset");
+
+  const dec = new TextDecoder("utf-8");
+  const entries = new Map();
+  let totalUncomp = 0;
+  let pos = cdOffset;
+
+  for (let i = 0; i < totalEntries; i += 1) {
+    if (pos + 46 > bytes.length) throw new Error("Corrupted Excel (.xlsx) directory entry");
+    if (readU32LE(bytes, pos) !== 0x02014b50) break;
+    const flag = readU16LE(bytes, pos + 8);
+    const method = readU16LE(bytes, pos + 10);
+    const compSize = readU32LE(bytes, pos + 20);
+    const uncompSize = readU32LE(bytes, pos + 24);
+    const nameLen = readU16LE(bytes, pos + 28);
+    const extraLen = readU16LE(bytes, pos + 30);
+    const commentLen = readU16LE(bytes, pos + 32);
+    const localOffset = readU32LE(bytes, pos + 42);
+    if (pos + 46 + nameLen > bytes.length) throw new Error("Truncated Excel (.xlsx) entry name");
+    const name = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen)).replace(/\\/g, "/");
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    if (flag & 1) throw new Error("Encrypted Excel (.xlsx) files are not supported");
+    if (name.includes("\0") || name.startsWith("/") || name.split("/").includes("..")) {
+      throw new Error("Unsafe path detected inside Excel (.xlsx) archive");
+    }
+    totalUncomp += uncompSize;
+    if (totalUncomp > MAX_XLSX_UNCOMPRESSED) {
+      throw new Error("Excel (.xlsx) file expands beyond the safe 25 MB limit");
+    }
+    entries.set(name, { name, method, compSize, uncompSize, localOffset });
+  }
+
+  let inflatedSoFar = 0;
+  async function readEntryText(targetName) {
+    const entry = entries.get(targetName);
+    if (!entry) return null;
+    const lo = entry.localOffset;
+    if (lo + 30 > bytes.length || readU32LE(bytes, lo) !== 0x04034b50) {
+      throw new Error("Corrupted Excel (.xlsx) local file header");
+    }
+    const lNameLen = readU16LE(bytes, lo + 26);
+    const lExtraLen = readU16LE(bytes, lo + 28);
+    const dataStart = lo + 30 + lNameLen + lExtraLen;
+    const dataEnd = dataStart + entry.compSize;
+    if (dataEnd > bytes.length) throw new Error("Truncated Excel (.xlsx) entry data");
+    const compSlice = bytes.subarray(dataStart, dataEnd);
+    const remaining = Math.max(0, MAX_XLSX_UNCOMPRESSED - inflatedSoFar);
+    let raw;
+    if (entry.method === 0) {
+      if (compSlice.byteLength > remaining) throw new Error("Excel (.xlsx) file exceeds safe uncompressed size");
+      raw = compSlice;
+    } else if (entry.method === 8) {
+      raw = await inflateRawWithLimit(compSlice, remaining);
+    } else {
+      throw new Error("Unsupported compression method inside Excel (.xlsx) file");
+    }
+    inflatedSoFar += raw.byteLength;
+    return dec.decode(raw);
+  }
+
+  return { entries, readEntryText };
+}
+
+function parseXlsxSharedStrings(xml) {
+  if (!xml) return [];
+  const out = [];
+  const siRe = /<si(?:\s[^>]*)?(?:\/>|>([\s\S]*?)<\/si>)/g;
+  let m;
+  while ((m = siRe.exec(xml)) !== null) {
+    const siBody = m[1] || "";
+    // Skip phonetic ruby text <rPh>...</rPh> if present
+    const cleanBody = siBody.replace(/<rPh(?:\s[^>]*)?>[\s\S]*?<\/rPh>/g, "");
+    let text = "";
+    const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g;
+    let tm;
+    while ((tm = tRe.exec(cleanBody)) !== null) {
+      if (tm[1] !== undefined) text += decodeXmlEntities(tm[1]);
+    }
+    out.push(text);
+  }
+  return out;
+}
+
+function isExcelDateFormatCode(code) {
+  if (!code) return false;
+  const cleaned = String(code)
+    .replace(/"[^"]*"/g, "")
+    .replace(/\[[^\]]*\]/g, "")
+    .replace(/\\./g, "")
+    .toLowerCase();
+  return /[yd]/.test(cleaned) || /(?:^|[^a-z])m{1,5}(?:[^a-z]|$)/.test(cleaned);
+}
+
+function parseXlsxDateStyles(stylesXml) {
+  const dateXf = [];
+  if (!stylesXml) return dateXf;
+  const customDateFmts = new Set();
+  const numFmtsBlock = stylesXml.match(/<numFmts(?:\s[^>]*)?>([\s\S]*?)<\/numFmts>/);
+  if (numFmtsBlock) {
+    const nfRe = /<numFmt\s([^>]*?)\/?>/g;
+    let m;
+    while ((m = nfRe.exec(numFmtsBlock[1])) !== null) {
+      const id = Number(getXmlAttr(m[1], "numFmtId"));
+      const code = getXmlAttr(m[1], "formatCode");
+      if (Number.isFinite(id) && isExcelDateFormatCode(code)) customDateFmts.add(id);
+    }
+  }
+  const cellXfsBlock = stylesXml.match(/<cellXfs(?:\s[^>]*)?>([\s\S]*?)<\/cellXfs>/);
+  if (cellXfsBlock) {
+    const xfRe = /<xf\s([^>]*?)(?:\/>|>[\s\S]*?<\/xf>)/g;
+    let m;
+    while ((m = xfRe.exec(cellXfsBlock[1])) !== null) {
+      const nfId = Number(getXmlAttr(m[1], "numFmtId") || 0);
+      dateXf.push(XLSX_BUILTIN_DATE_FMTS.has(nfId) || customDateFmts.has(nfId));
+    }
+  }
+  return dateXf;
+}
+
+function excelSerialToIso(serial, date1904 = false) {
+  const n = Number(serial);
+  if (!Number.isFinite(n) || n < 0 || n > 100000) return String(serial);
+  const wholeDays = Math.floor(n);
+  const epochMs = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+  const dt = new Date(epochMs + wholeDays * 86400000);
+  if (Number.isNaN(dt.getTime())) return String(serial);
+  return dt.toISOString().slice(0, 10);
+}
+
+function colRefToIndex(ref) {
+  const letters = String(ref || "").match(/^([A-Za-z]+)/);
+  if (!letters) return -1;
+  let idx = 0;
+  const s = letters[1].toUpperCase();
+  for (let i = 0; i < s.length; i += 1) {
+    idx = idx * 26 + (s.charCodeAt(i) - 64);
+  }
+  return idx - 1;
+}
+
+function parseXlsxWorkbookSheets(wbXml, relsXml, entries) {
+  const relMap = new Map();
+  if (relsXml) {
+    const relRe = /<Relationship\s([^>]*?)\/?>/g;
+    let rm;
+    while ((rm = relRe.exec(relsXml)) !== null) {
+      const id = getXmlAttr(rm[1], "Id");
+      let target = getXmlAttr(rm[1], "Target");
+      if (!id || !target) continue;
+      target = target.replace(/\\/g, "/");
+      if (target.startsWith("/")) target = target.slice(1);
+      else if (!target.startsWith("xl/")) target = `xl/${target.replace(/^\.\//, "")}`;
+      // Normalize any redundant segments
+      const parts = [];
+      for (const seg of target.split("/")) {
+        if (!seg || seg === ".") continue;
+        if (seg === "..") parts.pop();
+        else parts.push(seg);
+      }
+      relMap.set(id, parts.join("/"));
+    }
+  }
+
+  const sheets = [];
+  if (wbXml) {
+    const shRe = /<sheet\s([^>]*?)\/?>/g;
+    let sm;
+    while ((sm = shRe.exec(wbXml)) !== null) {
+      const name = getXmlAttr(sm[1], "name") || `Sheet${sheets.length + 1}`;
+      const rId = getXmlAttr(sm[1], "r:id");
+      const target = rId ? relMap.get(rId) : null;
+      if (target && entries.has(target)) {
+        sheets.push({ name, path: target });
+      }
+    }
+  }
+  if (!sheets.length) {
+    const fallback = [...entries.keys()]
+      .filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    fallback.forEach((p, idx) => sheets.push({ name: `Sheet${idx + 1}`, path: p }));
+  }
+  return sheets;
+}
+
+function parseXlsxWorksheetRows(sheetXml, sharedStrings, dateStyles, date1904) {
+  const rows = [];
+  if (!sheetXml) return rows;
+  const rowRe = /<row(?:\s([^>]*?))?(?:\/>|>([\s\S]*?)<\/row>)/g;
+  let rm;
+  let autoRowIdx = 0;
+  while ((rm = rowRe.exec(sheetXml)) !== null) {
+    const rowAttrs = rm[1] || "";
+    const rowBody = rm[2] || "";
+    if (!rowBody) continue;
+    const rNumAttr = Number(getXmlAttr(rowAttrs, "r"));
+    const excelRowNo = Number.isFinite(rNumAttr) && rNumAttr > 0 ? rNumAttr : autoRowIdx + 1;
+    autoRowIdx = excelRowNo;
+
+    const cells = [];
+    const cellRe = /<c(?:\s([^>]*?))?(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let cm;
+    let nextCol = 0;
+    while ((cm = cellRe.exec(rowBody)) !== null) {
+      const cAttrs = cm[1] || "";
+      const cBody = cm[2] || "";
+      const ref = getXmlAttr(cAttrs, "r");
+      let colIdx = ref ? colRefToIndex(ref) : nextCol;
+      if (colIdx < 0) colIdx = nextCol;
+      nextCol = colIdx + 1;
+
+      const cType = getXmlAttr(cAttrs, "t") || "";
+      const sIdx = Number(getXmlAttr(cAttrs, "s"));
+      const isDateStyle = Number.isFinite(sIdx) && sIdx >= 0 && Boolean(dateStyles[sIdx]);
+
+      let val = null;
+      if (cType === "inlineStr") {
+        let txt = "";
+        const tRe = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g;
+        let tm;
+        while ((tm = tRe.exec(cBody)) !== null) txt += decodeXmlEntities(tm[1]);
+        val = txt;
+      } else {
+        const vm = cBody.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/);
+        const rawV = vm ? decodeXmlEntities(vm[1]) : null;
+        if (rawV === null || rawV === "") {
+          val = null;
+        } else if (cType === "s") {
+          const si = parseInt(rawV, 10);
+          val = Number.isFinite(si) && si >= 0 && si < sharedStrings.length ? sharedStrings[si] : "";
+        } else if (cType === "str") {
+          val = rawV;
+        } else if (cType === "b") {
+          val = rawV === "1" || rawV.toLowerCase() === "true";
+        } else if (cType === "e") {
+          val = rawV;
+        } else {
+          const num = Number(rawV);
+          if (Number.isFinite(num)) {
+            val = isDateStyle ? excelSerialToIso(num, date1904) : num;
+          } else {
+            val = rawV;
+          }
+        }
+      }
+      while (cells.length <= colIdx) cells.push(null);
+      cells[colIdx] = val;
+    }
+    rows.push({ lineNo: excelRowNo, cells });
+  }
+  return rows;
+}
+
+async function ingestXlsxBytes(bytes, filename) {
+  const { entries, readEntryText } = openXlsxZip(bytes);
+  const wbXml = await readEntryText("xl/workbook.xml");
+  if (!wbXml) throw new Error("Invalid Excel (.xlsx) file (missing workbook.xml)");
+  const relsXml = await readEntryText("xl/_rels/workbook.xml.rels");
+  const stylesXml = await readEntryText("xl/styles.xml");
+  const ssXml = await readEntryText("xl/sharedStrings.xml");
+
+  const date1904 = /date1904\s*=\s*["'](?:1|true)["']/i.test(wbXml);
+  const sharedStrings = parseXlsxSharedStrings(ssXml);
+  const dateStyles = parseXlsxDateStyles(stylesXml);
+  const sheets = parseXlsxWorkbookSheets(wbXml, relsXml, entries);
+  if (!sheets.length) throw new Error("Excel (.xlsx) file contains no worksheets");
+
+  const parsedSheets = [];
+  for (const sheet of sheets) {
+    const sXml = await readEntryText(sheet.path);
+    const rows = parseXlsxWorksheetRows(sXml, sharedStrings, dateStyles, date1904);
+    if (!rows.some((r) => r.cells.some((c) => c !== null && String(c).trim() !== ""))) continue;
+    let headerPos = -1;
+    for (let i = 0; i < Math.min(25, rows.length); i += 1) {
+      const mapped = new Set(rows[i].cells.map(canonicalHeader).filter((c) => CANONICAL_FIELDS.has(c)));
+      if (mapped.has("date") && mapped.size >= 3) { headerPos = i; break; }
+    }
+    parsedSheets.push({ name: sheet.name, rows, headerPos });
+  }
+  if (!parsedSheets.length) return { valid: [], quarantine: [] };
+
+  const ledgerSheets = parsedSheets.filter((s) => s.headerPos !== -1);
+  const targetSheets = ledgerSheets.length ? ledgerSheets : [parsedSheets[0]];
+  const multi = targetSheets.length > 1;
+
+  const valid = [];
+  const quarantine = [];
+  let totalRows = 0;
+
+  for (const sheet of targetSheets) {
+    const hPos = sheet.headerPos !== -1 ? sheet.headerPos : 0;
+    const headerRow = sheet.rows[hPos].cells;
+    const header = headerRow.map((h) => String(h ?? "").trim());
+    // Trim trailing empty header columns so blank Excel formatting doesn't trigger false extra-column flags
+    while (header.length && !header[header.length - 1]) header.pop();
+    const sourceLabel = multi ? `${filename} [${sheet.name}]` : filename;
+    const dateColIndices = new Set(header.map((h, idx) => (canonicalHeader(h) === "date" ? idx : -1)).filter((idx) => idx >= 0));
+
+    for (let i = hPos + 1; i < sheet.rows.length; i += 1) {
+      const { lineNo, cells } = sheet.rows[i];
+      if (!cells.some((c) => c !== null && c !== undefined && String(c).trim() !== "")) continue;
+      if (totalRows >= MAX_ROWS) throw new Error(`Excel file exceeds the ${MAX_ROWS}-row limit`);
+      totalRows += 1;
+
+      const obj = {};
+      let hasExtra = false;
+      for (let c = 0; c < header.length; c += 1) {
+        if (!header[c]) continue;
+        let cellVal = c < cells.length ? cells[c] : null;
+        if (dateColIndices.has(c) && typeof cellVal === "number" && cellVal >= 1 && cellVal <= 80000) {
+          cellVal = excelSerialToIso(cellVal, date1904);
+        }
+        obj[header[c]] = cellVal;
+      }
+      if (cells.length > header.length) {
+        const extra = cells.slice(header.length).filter((c) => c !== null && c !== undefined && String(c).trim() !== "");
+        if (extra.length) { obj._extra = extra; hasExtra = true; }
+      }
+      if (hasExtra) {
+        quarantine.push({ line_number: lineNo, raw_value: obj, reason: "Row has more columns than header", source: sourceLabel });
+        continue;
+      }
+      try {
+        const normalized = normalizeUploadedRow(obj, sourceLabel);
+        valid.push(validateTx(normalized));
+      } catch (err) {
+        quarantine.push({ line_number: lineNo, raw_value: obj, reason: err.message, source: sourceLabel });
+      }
+    }
+  }
+  return { valid, quarantine };
+}
+
 function ingestContent(text, filename) {
   const lower = filename.toLowerCase();
   const indexed = [];
@@ -542,9 +967,11 @@ function ingestContent(text, filename) {
     if (items.length > MAX_ROWS) throw new Error(`JSON file exceeds the ${MAX_ROWS}-row limit`);
     items.forEach((item, idx) => indexed.push([idx + 1, item]));
   } else if (lower.endsWith(".xlsx")) {
-    throw new Error("Excel (.xlsx) uploads require the Python backend; export as CSV or JSON for edge uploads.");
+    throw new Error("Use binary Excel (.xlsx) upload handler");
+  } else if (lower.endsWith(".xls")) {
+    throw new Error("Legacy .xls files are not supported; re-save as .xlsx, .csv, or .json");
   } else {
-    throw new Error("Unsupported file type (allowed: .csv, .json)");
+    throw new Error("Unsupported file type (allowed: .csv, .xlsx, .json)");
   }
 
   const valid = [];
@@ -1229,9 +1656,18 @@ async function handleApi(request, env, url) {
     if (!file || typeof file === "string") return errResponse(400, "Missing uploaded file");
     if (file.size > MAX_UPLOAD_BYTES) return errResponse(413, "Uploaded file exceeds 5 MB limit");
     const filename = String(file.name || "upload.csv").split(/[\\/]/).pop();
-    const text = await file.text();
+    const bytes = new Uint8Array(await file.arrayBuffer());
     let parsed;
-    try { parsed = ingestContent(text, filename); } catch (e) { return errResponse(400, e.message); }
+    try {
+      if (filename.toLowerCase().endsWith(".xlsx")) {
+        parsed = await ingestXlsxBytes(bytes, filename);
+      } else {
+        const text = new TextDecoder("utf-8").decode(bytes);
+        parsed = ingestContent(text, filename);
+      }
+    } catch (e) {
+      return errResponse(400, e.message);
+    }
 
     const sourceId = `file-${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
     const uploadedAt = new Date().toISOString();
@@ -1421,6 +1857,10 @@ export default {
     // Serve Workers Static Assets with strict edge security headers
     const assetResp = await env.ASSETS.fetch(request);
     const cache = url.pathname.startsWith("/static/") ? "public, max-age=86400" : "no-cache";
-    return withSecurityHeaders(assetResp, false, cache);
+    const resp = withSecurityHeaders(assetResp, false, cache);
+    if (url.pathname.startsWith("/static/readme/")) {
+      resp.headers.set("Cross-Origin-Resource-Policy", "cross-origin");
+    }
+    return resp;
   },
 };
