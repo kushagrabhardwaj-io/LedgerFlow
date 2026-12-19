@@ -1,23 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
+
 <head>
+  <meta name="google-site-verification" content="7P9dNHsxdvaGzDqg5HXg5quh3-Eb_Hh1O4cg49sKxzQ" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Track sales and expenses, screen invalid rows, and export clean financial reports with LedgerFlow." />
+  <meta name="description"
+    content="Track sales and expenses, screen invalid rows, and export clean financial reports with LedgerFlow." />
   <title>LedgerFlow</title>
   <link rel="icon" type="image/png" href="/static/assets/ledgerflow-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    id="google-fonts-css"
+  <link id="google-fonts-css"
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
-    rel="stylesheet"
-    media="print"
-  />
+    rel="stylesheet" media="print" />
   <link rel="stylesheet" href="/static/style.css?v=28" />
   <script src="/static/charts.js?v=9" defer></script>
   <script src="/static/app.js?v=26" defer></script>
 </head>
+
 <body>
   <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
 
@@ -25,14 +26,8 @@
     <div class="navbar-inner">
       <a class="brand" href="/-home" data-route="home">
         <span class="brand-icon-wrap">
-          <img
-            src="/static/assets/ledgerflow-icon.png"
-            alt="LedgerFlow logo"
-            class="brand-icon"
-            width="28"
-            height="28"
-            decoding="async"
-          />
+          <img src="/static/assets/ledgerflow-icon.png" alt="LedgerFlow logo" class="brand-icon" width="28" height="28"
+            decoding="async" />
         </span>
         <span class="brand-name">LedgerFlow</span>
       </a>
@@ -49,43 +44,26 @@
 
       <div class="nav-right">
         <div class="currency-wrap">
-          <button
-            id="btn-currency-picker"
-            class="currency-btn"
-            type="button"
-            aria-haspopup="listbox"
-            aria-expanded="false"
-            aria-label="Currency: INR"
-            title="INR — Indian Rupee"
-          >
+          <button id="btn-currency-picker" class="currency-btn" type="button" aria-haspopup="listbox"
+            aria-expanded="false" aria-label="Currency: INR" title="INR — Indian Rupee">
             <span id="nav-currency-symbol" class="currency-btn-sym">&#8377;</span>
-            <svg class="currency-btn-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="currency-btn-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </button>
 
           <div id="currency-menu" class="currency-menu hidden" role="dialog" aria-label="Select display currency">
-            <input
-              id="currency-search"
-              class="currency-search"
-              type="search"
-              placeholder="Search..."
-              autocomplete="off"
-              aria-label="Search world currencies"
-            />
+            <input id="currency-search" class="currency-search" type="search" placeholder="Search..." autocomplete="off"
+              aria-label="Search world currencies" />
             <div id="currency-list" class="currency-list" role="listbox"></div>
           </div>
         </div>
 
-        <button
-          id="btn-files-history"
-          class="files-corner-btn"
-          type="button"
-          aria-haspopup="dialog"
-          aria-label="Uploaded files and history"
-          title="Uploaded files & history"
-        >
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-files-history" class="files-corner-btn" type="button" aria-haspopup="dialog"
+          aria-label="Uploaded files and history" title="Uploaded files & history">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="8" y1="13" x2="16" y2="13"></line>
@@ -95,36 +73,31 @@
           <span id="files-count-badge" class="files-count-badge hidden">0</span>
         </button>
 
-        <button
-          id="btn-theme-toggle"
-          class="icon-btn"
-          type="button"
-          aria-label="Switch color theme"
-          title="Switch theme"
-        >
-          <svg id="theme-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-theme-toggle" class="icon-btn" type="button" aria-label="Switch color theme"
+          title="Switch theme">
+          <svg id="theme-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
         </button>
 
         <div class="profile-wrap">
-          <button
-            id="btn-profile"
-            class="profile-btn"
-            type="button"
-            aria-haspopup="true"
-            aria-expanded="false"
-            aria-label="Account profile and sign in"
-          >
+          <button id="btn-profile" class="profile-btn" type="button" aria-haspopup="true" aria-expanded="false"
+            aria-label="Account profile and sign in">
             <img id="nav-profile-avatar" class="nav-avatar hidden" alt="Profile photo" width="22" height="22" />
             <span id="nav-profile-icon" class="profile-icon-box" aria-hidden="true">
               <svg class="icon profile-icon-solid" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="7" r="4.4" fill="currentColor"></circle>
-                <path d="M12 14.4C13.6 14.4 14.4 13 15.7 13C18.8 13 20.8 15.5 20.8 18.8C20.8 21 19.6 22 17.6 22H6.4C4.4 22 3.2 21 3.2 18.8C3.2 15.5 5.2 13 8.3 13C9.6 13 10.4 14.4 12 14.4Z" fill="currentColor"></path>
+                <path
+                  d="M12 14.4C13.6 14.4 14.4 13 15.7 13C18.8 13 20.8 15.5 20.8 18.8C20.8 21 19.6 22 17.6 22H6.4C4.4 22 3.2 21 3.2 18.8C3.2 15.5 5.2 13 8.3 13C9.6 13 10.4 14.4 12 14.4Z"
+                  fill="currentColor"></path>
               </svg>
-              <svg class="icon profile-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="icon profile-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="7" r="4.1"></circle>
-                <path d="M12 14.4C13.5 14.4 14.3 13.1 15.6 13.1C18.4 13.1 20.3 15.4 20.3 18.5C20.3 20.5 19.2 21.5 17.4 21.5H6.6C4.8 21.5 3.7 20.5 3.7 18.5C3.7 15.4 5.6 13.1 8.4 13.1C9.7 13.1 10.5 14.4 12 14.4Z"></path>
+                <path
+                  d="M12 14.4C13.5 14.4 14.3 13.1 15.6 13.1C18.4 13.1 20.3 15.4 20.3 18.5C20.3 20.5 19.2 21.5 17.4 21.5H6.6C4.8 21.5 3.7 20.5 3.7 18.5C3.7 15.4 5.6 13.1 8.4 13.1C9.7 13.1 10.5 14.4 12 14.4Z">
+                </path>
               </svg>
             </span>
             <span id="profile-label" class="profile-label">Sign in</span>
@@ -133,7 +106,8 @@
           <div id="profile-menu" class="profile-menu hidden" role="dialog" aria-label="Account menu">
             <div class="profile-menu-top">
               <div class="profile-menu-avatar-wrap">
-                <img id="profile-menu-avatar" class="profile-menu-avatar hidden" alt="Profile photo" width="40" height="40" />
+                <img id="profile-menu-avatar" class="profile-menu-avatar hidden" alt="Profile photo" width="40"
+                  height="40" />
                 <span id="profile-menu-initial" class="profile-menu-initial">U</span>
               </div>
               <div class="profile-menu-head">
@@ -150,15 +124,10 @@
           </div>
         </div>
 
-        <button
-          id="btn-mobile-menu"
-          class="mobile-menu-btn"
-          type="button"
-          aria-controls="mobile-nav-drawer"
-          aria-expanded="false"
-          aria-label="Open navigation menu"
-        >
-          <svg id="mobile-menu-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button id="btn-mobile-menu" class="mobile-menu-btn" type="button" aria-controls="mobile-nav-drawer"
+          aria-expanded="false" aria-label="Open navigation menu">
+          <svg id="mobile-menu-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="4" y1="6" x2="20" y2="6"></line>
             <line x1="4" y1="12" x2="20" y2="12"></line>
             <line x1="4" y1="18" x2="20" y2="18"></line>
@@ -202,14 +171,10 @@
           </g>
         </svg>
         <div id="home-upload-zone" class="hero-upload-stage">
-          <button
-            id="btn-hero-upload"
-            class="hero-upload-plain"
-            type="button"
-            aria-label="Upload CSV, JSON, or Excel file"
-            title="Upload CSV, JSON, or Excel file"
-          >
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="btn-hero-upload" class="hero-upload-plain" type="button"
+            aria-label="Upload CSV, JSON, or Excel file" title="Upload CSV, JSON, or Excel file">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="17 8 12 3 7 8"></polyline>
               <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -230,7 +195,8 @@
             </p>
             <div class="hero-actions">
               <button id="btn-home-upload-more" class="btn btn-primary" type="button">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
@@ -414,24 +380,13 @@
               </label>
               <label class="field field-span-2">
                 <span>Description</span>
-                <input
-                  id="input-description"
-                  name="description"
-                  type="text"
-                  placeholder="Enterprise seat renewal"
-                  required
-                />
+                <input id="input-description" name="description" type="text" placeholder="Enterprise seat renewal"
+                  required />
               </label>
               <label class="field">
                 <span>Category</span>
-                <input
-                  id="input-category"
-                  name="category"
-                  type="text"
-                  list="category-suggestions"
-                  placeholder="SaaS Revenue"
-                  required
-                />
+                <input id="input-category" name="category" type="text" list="category-suggestions"
+                  placeholder="SaaS Revenue" required />
                 <datalist id="category-suggestions">
                   <option value="SaaS Revenue"></option>
                   <option value="Consulting"></option>
@@ -485,15 +440,8 @@
               </label>
               <label class="field field-span-2">
                 <span>Amount</span>
-                <input
-                  id="input-amount"
-                  name="amount"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  placeholder="1250.00"
-                  required
-                />
+                <input id="input-amount" name="amount" type="number" step="0.01" min="0.01" placeholder="1250.00"
+                  required />
               </label>
             </div>
             <div class="form-actions centered-actions">
@@ -514,7 +462,8 @@
           <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-label="Upload CSV, Excel, or JSON file">
             <input id="file-input" type="file" accept=".csv,.xlsx,.json" hidden />
             <div class="drop-icon-circle" aria-hidden="true">
-              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+                stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="17 8 12 3 7 8"></polyline>
                 <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -662,7 +611,8 @@
         <p class="page-lead">Filtered revenue, expenses, category totals, and flagged rows</p>
         <div class="page-heading-actions">
           <a class="btn btn-secondary" href="/-home" data-route="home">Back to Home</a>
-          <button id="btn-pbi-export" class="btn btn-primary" type="button" disabled>Download cleaned_ledger.csv</button>
+          <button id="btn-pbi-export" class="btn btn-primary" type="button" disabled>Download
+            cleaned_ledger.csv</button>
         </div>
       </div>
 
@@ -815,7 +765,8 @@
           <h2 id="auth-modal-title">Sign in to LedgerFlow</h2>
         </div>
         <button id="btn-close-auth" class="icon-btn" type="button" aria-label="Close sign in dialog">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -835,7 +786,8 @@
           </label>
           <label class="field">
             <span>Password</span>
-            <input id="signin-password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+            <input id="signin-password" type="password" autocomplete="current-password"
+              placeholder="Enter your password" required />
           </label>
         </div>
         <span id="signin-error" class="form-error" role="alert"></span>
@@ -855,7 +807,8 @@
         </div>
         <label class="field">
           <span>Password</span>
-          <input id="signup-password" type="password" autocomplete="new-password" minlength="8" placeholder="Create a strong password" required />
+          <input id="signup-password" type="password" autocomplete="new-password" minlength="8"
+            placeholder="Create a strong password" required />
           <span class="password-hint">8+ characters with uppercase, lowercase, number, and symbol</span>
         </label>
         <label class="terms-check">
@@ -873,10 +826,14 @@
 
       <button id="btn-google-auth" class="google-btn" type="button">
         <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.56-5.15 3.56-8.66z"/>
-          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
-          <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z"/>
-          <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.89 8.88 4.77 12 4.77z"/>
+          <path fill="#4285F4"
+            d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3.01h3.87c2.26-2.08 3.56-5.15 3.56-8.66z" />
+          <path fill="#34A853"
+            d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3.01c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.28v3.1A12 12 0 0 0 12 24z" />
+          <path fill="#FBBC05"
+            d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1z" />
+          <path fill="#EA4335"
+            d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.89 8.88 4.77 12 4.77z" />
         </svg>
         <span>Continue with Google</span>
       </button>
@@ -885,12 +842,18 @@
       <form id="verify-form" class="auth-subpanel hidden" novalidate>
         <p id="verify-message" class="auth-helper verify-helper"></p>
         <div id="verify-otp-grid" class="otp-grid" role="group" aria-label="Verification code">
-          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" />
-          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 2" />
-          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 3" />
-          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 4" />
-          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 5" />
-          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="Digit 6" />
+          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+            autocomplete="one-time-code" aria-label="Digit 1" />
+          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+            aria-label="Digit 2" />
+          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+            aria-label="Digit 3" />
+          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+            aria-label="Digit 4" />
+          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+            aria-label="Digit 5" />
+          <input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1"
+            aria-label="Digit 6" />
         </div>
         <span id="verify-error" class="form-error verify-error" role="alert"></span>
         <button class="btn btn-primary btn-full" type="submit">Verify &amp; Activate Account</button>
@@ -904,10 +867,14 @@
       <div id="terms-panel" class="auth-subpanel hidden">
         <div class="terms-box">
           <h3>Terms of Service &amp; Privacy Policy</h3>
-          <p><strong>1. Account Security:</strong> Passwords are hashed using salted scrypt, and sessions use HttpOnly cookies with CSRF protection.</p>
-          <p><strong>2. Data Isolation:</strong> Your uploaded files and ledger entries are stored in the LedgerFlow SQLite database strictly scoped to your account ID.</p>
-          <p><strong>3. Acceptable Use:</strong> You retain full ownership of your financial records and may export or delete all entries at any time.</p>
-          <p><strong>4. Confirmation Messages:</strong> By signing up, you consent to receiving a one-time account verification message.</p>
+          <p><strong>1. Account Security:</strong> Passwords are hashed using salted scrypt, and sessions use HttpOnly
+            cookies with CSRF protection.</p>
+          <p><strong>2. Data Isolation:</strong> Your uploaded files and ledger entries are stored in the LedgerFlow
+            SQLite database strictly scoped to your account ID.</p>
+          <p><strong>3. Acceptable Use:</strong> You retain full ownership of your financial records and may export or
+            delete all entries at any time.</p>
+          <p><strong>4. Confirmation Messages:</strong> By signing up, you consent to receiving a one-time account
+            verification message.</p>
         </div>
         <button id="btn-terms-back" class="btn btn-primary btn-full" type="button">Back to Sign up</button>
       </div>
@@ -922,7 +889,8 @@
   </div>
 
   <!-- Profile Customization Modal (Photo + Username) -->
-  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+  <div id="profile-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="profile-modal-title">
     <div class="auth-dialog">
       <div class="auth-header">
         <div class="auth-brand-row">
@@ -932,7 +900,8 @@
           <h2 id="profile-modal-title">Edit Profile</h2>
         </div>
         <button id="btn-close-profile-modal" class="icon-btn" type="button" aria-label="Close profile editor">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -942,19 +911,16 @@
       <form id="profile-edit-form" class="auth-form" novalidate>
         <div class="profile-avatar-center">
           <input id="profile-photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
-          <button
-            id="btn-choose-photo"
-            class="profile-avatar-btn"
-            type="button"
-            aria-label="Choose profile photo"
-            title="Choose profile photo"
-          >
+          <button id="btn-choose-photo" class="profile-avatar-btn" type="button" aria-label="Choose profile photo"
+            title="Choose profile photo">
             <span class="profile-avatar-circle">
-              <img id="profile-edit-avatar" class="profile-edit-img hidden" alt="Profile preview" width="80" height="80" />
+              <img id="profile-edit-avatar" class="profile-edit-img hidden" alt="Profile preview" width="80"
+                height="80" />
               <span id="profile-edit-initial" class="profile-edit-initial">U</span>
             </span>
             <span class="profile-avatar-add" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
                 <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
@@ -981,7 +947,8 @@
   </div>
 
   <!-- Uploaded Files History & Radio Selection Card -->
-  <div id="files-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="files-modal-title">
+  <div id="files-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true"
+    aria-labelledby="files-modal-title">
     <div class="auth-dialog files-dialog">
       <div class="auth-header">
         <div class="auth-brand-row">
@@ -991,14 +958,16 @@
           <h2 id="files-modal-title">Uploaded Files</h2>
         </div>
         <button id="btn-close-files-modal" class="icon-btn" type="button" aria-label="Close uploaded files history">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
 
-      <p class="auth-helper">Select files to include in calculations, unselect to pause temporarily, or remove permanently.</p>
+      <p class="auth-helper">Select files to include in calculations, unselect to pause temporarily, or remove
+        permanently.</p>
 
       <div id="files-empty-state" class="empty-state files-empty hidden">No files uploaded yet</div>
 
@@ -1013,4 +982,5 @@
     </div>
   </div>
 </body>
+
 </html>
