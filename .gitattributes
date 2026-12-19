@@ -1,7 +1,3 @@
-*.js linguist-vendored=true
-*.mjs linguist-vendored=true
-*.ts linguist-vendored=true
-ledgerflow-git/worker/** linguist-vendored=true
-worker/** linguist-vendored=true
-ledgerflow-git/frontend/** linguist-vendored=true
-frontend/** linguist-vendored=true
+# Ported Cloudflare edge runtime mirrors of backend/*.py.
+**/worker/currencies.mjs linguist-generated=true
+**/worker/ledgerflow-worker.mjs linguist-generated=true

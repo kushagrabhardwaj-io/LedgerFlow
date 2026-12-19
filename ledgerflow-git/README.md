@@ -28,7 +28,7 @@
     <a href="#how-we-made-it-and-what-we-used">How we made it</a> ·
     <a href="#problems-we-faced-and-how-we-solved-them">Problems and fixes</a> ·
     <a href="#security-encryption-and-https">Security</a> ·
-    <a href="#how-to-frame-it-on-github--your-resume">Resume framing</a>
+    <a href="#data-engineering-and-data-analytics">Data focus</a>
   </p>
 
 </div>
@@ -140,9 +140,15 @@ We built LedgerFlow in layers: the validation and math engine first, then the br
 - Wrote `frontend/charts.js` using SVG geometry and painter's-algorithm depth sorting to draw gridded 3D prism bars, animated slope-matched trend lines, and drag/scroll-rotatable 3D pie charts.
 
 ### 5. Serverless edge backend (`Cloudflare Workers`, `D1 SQLite`, `Workers Static Assets`)
+<<<<<<< HEAD
 - Ported the core API, currency catalog, CSV/JSON/Excel (`.xlsx`) parser, rate limiter, field encryption, and session/auth logic into `worker/ledgerflow-worker.mjs` and `worker/currencies.mjs` so the live app stays online globally with no local server needed.
 - Routed static assets through the Worker (`run_worker_first`) so every page, dash route, and asset carries forced HTTPS redirects, HSTS, strict CSP, COOP/CORP headers, and AI/scanner bot blocking.
 - Kept a container configuration (`cloudflare.config.ts`, `worker/index.ts`, `Dockerfile`) as an optional path for running the Python FastAPI backend inside Cloudflare Containers.
+=======
+- Ported the core API, currency catalog, CSV/JSON parser, rate limiter, field encryption, and session/auth logic into `worker/ledgerflow-worker.mjs` and `worker/currencies.mjs` so the live app stays online globally with no local server needed.
+- Routed static assets through the Worker (`run_worker_first`) so every page, dash route, and asset carries forced HTTPS redirects, HSTS, strict CSP, COOP/CORP headers, and AI/scanner bot blocking.
+- Kept a container configuration (`cloudflare.config.ts`, `worker/index.ts`, `Dockerfile`) as an optional path for running the Python FastAPI backend (including `.xlsx` uploads) in Cloudflare Containers.
+>>>>>>> origin/main
 
 ### 6. Power BI handoff (`Power Query M`, `DAX`)
 - Added Power Query (`M`) import logic and DAX KPI measures under `powerbi/` so exported CSVs open directly in Power BI Desktop.
@@ -275,8 +281,13 @@ ledgerflow/
 
 **Live edge deployment:** [https://ledgerflow.ledgerflow-app.workers.dev](https://ledgerflow.ledgerflow-app.workers.dev)
 
+<<<<<<< HEAD
 - **Always-on edge hosting (Cloudflare Workers + D1):** Serves static frontend assets, API routes, D1 SQLite persistence, forced HTTPS redirects, security headers, rate limiting, and bot filtering globally 24/7 with no local machine required. Supports `.csv`, `.xlsx`, and `.json` uploads natively at the edge.
 - **Containerized full-stack option (Cloudflare Containers):** Runs the Python FastAPI backend inside a non-root container behind a lightweight edge proxy Worker.
+=======
+- **Always-on edge hosting (Cloudflare Workers + D1):** Serves static frontend assets, API routes, D1 SQLite persistence, forced HTTPS redirects, security headers, rate limiting, and bot filtering globally 24/7 with no local machine required. Supports `.csv` and `.json` uploads natively at the edge.
+- **Containerized full-stack option (Cloudflare Containers):** Runs the Python FastAPI backend inside a non-root container behind a lightweight edge proxy Worker, adding `.xlsx` Excel upload support on Cloudflare.
+>>>>>>> origin/main
 - **Custom domain mapping:** Once a domain is registered and managed on Cloudflare DNS, it attaches directly as a Worker Custom Domain with automatic edge SSL/TLS certificates and no changes to application code.
 - **GitHub hosting role:** Static repository hosts like GitHub Pages cannot run server-side APIs, databases, or private secrets. Source code and documentation live on GitHub, while the live application runs on Cloudflare.
 
@@ -304,10 +315,9 @@ LedgerFlow pairs with Power BI Desktop by exporting a formula-safe `cleaned_ledg
 
 ---
 
-## How to Frame It on GitHub & Your Resume
+## Data engineering and data analytics
 
-LedgerFlow is built around real-world financial data workflows: taking messy raw spreadsheets, enforcing schema and type rules, keeping exact numbers, and turning clean tables into dashboards.
+LedgerFlow splits its work across two connected halves:
 
-- **For Data Engineering roles:** Emphasize the ingestion pipeline, FastAPI + Pydantic validation, multi-format CSV/XLSX/JSON parsing, exact `Decimal` and `BigInt` math, and the quarantine log that handles dirty real-world spreadsheets without crashing the batch.
-- **For Data Analytics roles:** Emphasize the clean relational schema, multi-currency unification (defaulting to INR revenue and expense trends), category and channel share breakdowns, anomaly flags, and the Power BI / DAX dashboarding layer.
-- **For a short GitHub bio / About description:** `Sales and expense ledger with FastAPI + Pydantic validation, row-level quarantine logging, 153-currency conversion, zero-CDN 3D SVG charts, and Power BI / DAX exports.`
+- **Data engineering:** The ingestion pipeline reads CSV, Excel (`.xlsx`), and JSON exports, validates every field through FastAPI and Pydantic, computes exact totals with `Decimal` and `BigInt` math, and routes malformed rows to a quarantine log with exact line numbers instead of failing the batch.
+- **Data analytics:** Valid records land in a normalized relational schema that converts 153 currencies into one reporting currency (INR by default), tracks monthly revenue and expense trends, breaks down shares by category and channel, flags unusual jumps, and exports formula-safe CSV data directly into Power BI and DAX reports.
