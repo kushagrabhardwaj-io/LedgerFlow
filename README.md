@@ -140,9 +140,15 @@ We built LedgerFlow in layers: the validation and math engine first, then the br
 - Wrote `frontend/charts.js` using SVG geometry and painter's-algorithm depth sorting to draw gridded 3D prism bars, animated slope-matched trend lines, and drag/scroll-rotatable 3D pie charts.
 
 ### 5. Serverless edge backend (`Cloudflare Workers`, `D1 SQLite`, `Workers Static Assets`)
+<<<<<<< HEAD
 - Ported the core API, currency catalog, CSV/JSON/Excel (`.xlsx`) parser, rate limiter, field encryption, and session/auth logic into `worker/ledgerflow-worker.mjs` and `worker/currencies.mjs` so the live app stays online globally with no local server needed.
 - Routed static assets through the Worker (`run_worker_first`) so every page, dash route, and asset carries forced HTTPS redirects, HSTS, strict CSP, COOP/CORP headers, and AI/scanner bot blocking.
 - Kept a container configuration (`cloudflare.config.ts`, `worker/index.ts`, `Dockerfile`) as an optional path for running the Python FastAPI backend inside Cloudflare Containers.
+=======
+- Ported the core API, currency catalog, CSV/JSON parser, rate limiter, field encryption, and session/auth logic into `worker/ledgerflow-worker.mjs` and `worker/currencies.mjs` so the live app stays online globally with no local server needed.
+- Routed static assets through the Worker (`run_worker_first`) so every page, dash route, and asset carries forced HTTPS redirects, HSTS, strict CSP, COOP/CORP headers, and AI/scanner bot blocking.
+- Kept a container configuration (`cloudflare.config.ts`, `worker/index.ts`, `Dockerfile`) as an optional path for running the Python FastAPI backend (including `.xlsx` uploads) in Cloudflare Containers.
+>>>>>>> origin/main
 
 ### 6. Power BI handoff (`Power Query M`, `DAX`)
 - Added Power Query (`M`) import logic and DAX KPI measures under `powerbi/` so exported CSVs open directly in Power BI Desktop.
@@ -275,8 +281,13 @@ ledgerflow/
 
 **Live edge deployment:** [https://ledgerflow.ledgerflow-app.workers.dev](https://ledgerflow.ledgerflow-app.workers.dev)
 
+<<<<<<< HEAD
 - **Always-on edge hosting (Cloudflare Workers + D1):** Serves static frontend assets, API routes, D1 SQLite persistence, forced HTTPS redirects, security headers, rate limiting, and bot filtering globally 24/7 with no local machine required. Supports `.csv`, `.xlsx`, and `.json` uploads natively at the edge.
 - **Containerized full-stack option (Cloudflare Containers):** Runs the Python FastAPI backend inside a non-root container behind a lightweight edge proxy Worker.
+=======
+- **Always-on edge hosting (Cloudflare Workers + D1):** Serves static frontend assets, API routes, D1 SQLite persistence, forced HTTPS redirects, security headers, rate limiting, and bot filtering globally 24/7 with no local machine required. Supports `.csv` and `.json` uploads natively at the edge.
+- **Containerized full-stack option (Cloudflare Containers):** Runs the Python FastAPI backend inside a non-root container behind a lightweight edge proxy Worker, adding `.xlsx` Excel upload support on Cloudflare.
+>>>>>>> origin/main
 - **Custom domain mapping:** Once a domain is registered and managed on Cloudflare DNS, it attaches directly as a Worker Custom Domain with automatic edge SSL/TLS certificates and no changes to application code.
 - **GitHub hosting role:** Static repository hosts like GitHub Pages cannot run server-side APIs, databases, or private secrets. Source code and documentation live on GitHub, while the live application runs on Cloudflare.
 

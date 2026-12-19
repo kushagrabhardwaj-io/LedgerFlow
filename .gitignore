@@ -3,6 +3,15 @@
 venv/
 env/
 ENV/
+<<<<<<< HEAD
+=======
+/Activate.ps1
+/activate
+/activate.bat
+/activate.fish
+/deactivate.bat
+/*.exe
+>>>>>>> origin/main
 
 # Python bytecode and caches
 __pycache__/
@@ -51,6 +60,9 @@ secrets/
 Thumbs.db
 desktop.ini
 *.swp
+<<<<<<< HEAD
 
 # Clean GitHub export staging folder
 ledgerflow-git/
+=======
+>>>>>>> origin/main
